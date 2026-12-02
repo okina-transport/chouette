@@ -194,6 +194,7 @@ public class VehicleJourneyDAOImpl extends GenericDAOImpl<VehicleJourney> implem
                                 "max(sp.\"position\") as maxPosition " +
                                 "from time_tables_vehicle_journeys ttvj " +
                                 "inner join vehicle_journeys vj on ttvj.time_table_id in :activeTimetableIds and vj.id = ttvj.vehicle_journey_id " +
+                                "inner join routes vjr on vjr.id = vj.route_id and vjr.line_id = :lineId " +
                                 "inner join vehicle_journey_at_stops vjas on vjas.vehicle_journey_id = vj.id " +
                                 "inner join stop_points sp on vjas.stop_point_id = sp.id " +
                                 "group by vjId), " +
