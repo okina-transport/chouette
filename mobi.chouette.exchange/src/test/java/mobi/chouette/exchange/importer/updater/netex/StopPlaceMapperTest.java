@@ -133,6 +133,28 @@ public class StopPlaceMapperTest {
         assertEquals(quay.getPublicCode(), "A");
     }
 
+    @Test
+    public void stop_descMappedCorrectly() {
+        // stop_desc from GTFS is stored as the StopArea comment
+        StopArea stopPlace = createStopPlace("Moensletta");
+        stopPlace.setObjectId("SP1");
+        stopPlace.setComment("stop description");
+
+        StopArea boardingPosition = createBoardingPosition(stopPlace.getName());
+        boardingPosition.setObjectId("Q1");
+        boardingPosition.setComment("quay description");
+        stopPlace.setContainedStopAreas(Collections.singletonList(boardingPosition));
+
+        StopPlace netexStopPlace = stopPlaceMapper.mapStopAreaToStopPlace(stopPlace);
+
+        assertNotNull(netexStopPlace.getDescription(), "description should not be null for stop place");
+        assertEquals(netexStopPlace.getDescription().getValue(), "stop description");
+
+        Quay quay = (Quay) netexStopPlace.getQuays().getQuayRefOrQuay().get(0).getValue();
+        assertNotNull(quay.getDescription(), "description should not be null for quay");
+        assertEquals(quay.getDescription().getValue(), "quay description");
+    }
+
     private StopArea createStopPlace(String name) {
         return createStopArea(name, ChouetteAreaEnum.StopPlace);
     }

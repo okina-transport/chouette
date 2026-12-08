@@ -1,7 +1,6 @@
 package mobi.chouette.exchange.importer.updater.netex;
 
 import mobi.chouette.model.StopArea;
-import mobi.chouette.model.type.TransportModeNameEnum;
 import mobi.chouette.model.util.Referential;
 import org.rutebanken.netex.model.*;
 import org.testng.annotations.Test;
@@ -59,5 +58,28 @@ public class StopAreaMapperTest {
         StopArea stopArea = stopAreaMapper.mapStopPlaceToStopArea(new Referential(), stopPlace);
 
         assertEquals(stopArea.getContainedStopAreas().get(0).getComment(), "description");
+    }
+
+    @Test
+    public void stop_descMappedCorrectly() {
+        // stop_desc imported from GTFS ends up as the StopPlace description in NeTEx
+        StopPlace stopPlace = new StopPlace()
+                .withId("TST:StopPlace:1")
+                .withName(new MultilingualString().withValue("Hestehovveien"))
+                .withDescription(new MultilingualString().withValue("stop description"))
+                .withTransportMode(AllVehicleModesOfTransportEnumeration.BUS)
+                .withStopPlaceType(StopTypeEnumeration.BUS_STATION)
+                .withQuays(new Quays_RelStructure()
+                        .withQuayRefOrQuay(
+                                netexObjectFactory.createQuay(new Quay()
+                                        .withId("TST:Quay:1")
+                                        .withName(new MultilingualString().withValue("A"))
+                                        .withTransportMode(AllVehicleModesOfTransportEnumeration.BUS)
+                                        .withDescription(new MultilingualString().withValue("quay description")))));
+
+        StopArea stopArea = stopAreaMapper.mapStopPlaceToStopArea(new Referential(), stopPlace);
+
+        assertEquals(stopArea.getComment(), "stop description");
+        assertEquals(stopArea.getContainedStopAreas().get(0).getComment(), "quay description");
     }
 }
