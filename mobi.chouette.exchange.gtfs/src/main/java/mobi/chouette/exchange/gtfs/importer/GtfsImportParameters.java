@@ -4,7 +4,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
+import mobi.chouette.exchange.gtfs.model.importer.AbstractRouteById;
 import mobi.chouette.exchange.parameters.AbstractImportParameter;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
 import javax.xml.bind.annotation.*;
@@ -42,6 +44,7 @@ import java.util.Arrays;
         "overwriteLineInformation",
         "allowGtfsFlex",
         "externalRefField",
+        "routeExternalRefField",
         "driverControllerCodeField"
 })
 @Getter
@@ -116,6 +119,9 @@ public class GtfsImportParameters extends AbstractImportParameter {
     @XmlElement(name = "external_ref_field", defaultValue = "")
     private String externalRefField = "";
 
+    @XmlElement(name = "route_external_ref_field", defaultValue = "")
+    private String routeExternalRefField = "";
+
     @XmlElement(name = "driver_controller_code_field", defaultValue = "")
     private String driverControllerCodeField = "";
 
@@ -133,6 +139,16 @@ public class GtfsImportParameters extends AbstractImportParameter {
                 return false;
             }
         }
+
+        String field = routeExternalRefField;
+        if (StringUtils.isNotBlank(field)) {
+            try {
+                AbstractRouteById.FIELDS.valueOf(field);
+            } catch (IllegalArgumentException e) {
+                return false;
+            }
+        }
+
         return true;
 
     }
