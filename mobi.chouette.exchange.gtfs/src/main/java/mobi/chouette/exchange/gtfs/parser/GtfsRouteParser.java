@@ -342,9 +342,34 @@ public class GtfsRouteParser implements Parser, Validator, Constant {
 
         KeyValue keyValue = new KeyValue();
         keyValue.setKey(EXTERNAL_REF);
-        keyValue.setValue(getGtfsRouteId());
+
+        String fieldValue = StringUtils.isNotBlank(configuration.getRouteExternalRefField())
+                ? getFieldValueForRouteExternalRef(gtfsRoute, configuration.getRouteExternalRefField())
+                : null;
+
+        keyValue.setValue(StringUtils.isNotBlank(fieldValue)
+                ? fieldValue
+                : getGtfsRouteId());
+
         keyValue.setTypeOfKey("ALTERNATIVE_IDENTIFIER");
         line.getKeyValues().add(keyValue);
+    }
+
+    private String getFieldValueForRouteExternalRef(GtfsRoute gtfsRoute, String field) {
+        switch (FIELDS.valueOf(StringUtils.trim(field))) {
+            case route_id:
+                return gtfsRoute.getRouteId();
+            case agency_id:
+                return gtfsRoute.getAgencyId();
+            case route_short_name:
+                return gtfsRoute.getRouteShortName();
+            case route_long_name:
+                return gtfsRoute.getRouteLongName();
+            case route_desc:
+                return gtfsRoute.getRouteDesc();
+            default:
+                throw new IllegalArgumentException("field " + field + " not allowed in routeExternalRefField, allowed fields are: route_id, agency_id, route_short_name, route_long_name, route_desc");
+        }
     }
 
     private String toHexa(Color color) {
