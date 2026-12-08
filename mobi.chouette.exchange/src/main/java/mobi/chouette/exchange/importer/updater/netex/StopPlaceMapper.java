@@ -124,9 +124,9 @@ public class StopPlaceMapper {
         quay.setAccessibilityAssessment(accessibilityAssessment);
     }
 
-    public void mapComment(StopArea stopArea, Quay quay) {
+    public void mapComment(StopArea stopArea, SiteElement_VersionStructure target) {
         if (StringUtils.isNotBlank(stopArea.getComment())) {
-            quay.setDescription(new MultilingualString().withValue(stopArea.getComment()));
+            target.setDescription(new MultilingualString().withValue(stopArea.getComment()));
         }
     }
 
@@ -174,6 +174,7 @@ public class StopPlaceMapper {
         mapTarifZoneRef(stopArea, stopPlace);
         setTtsStopNameAsAlternativeName(stopArea, stopPlace);
         addAlternativeTexts(stopArea, stopPlace, translationsByObjectId);
+        mapComment(stopArea, stopPlace);
         return stopPlace;
     }
 

@@ -101,7 +101,7 @@ public class StopAreaMapper {
         mapMobilityRestrictedSuitable(quay, boardingPosition);
         boardingPosition.setLiftAvailable(null);
         boardingPosition.setStairsAvailable(null);
-        mapQuayDescription(quay, boardingPosition);
+        mapDescription(quay, boardingPosition);
         boardingPosition.setAreaType(ChouetteAreaEnum.BoardingPosition);
         mapCentroidToChouette(quay, boardingPosition);
         mapQuayName(stopPlace, quay, boardingPosition);
@@ -119,10 +119,10 @@ public class StopAreaMapper {
         return boardingPosition;
     }
 
-    private void mapQuayDescription(Quay quay, StopArea boardingPosition) {
-        if(quay.getDescription() != null){
-            if (StringUtils.isNotBlank(quay.getDescription().getValue())) {
-                boardingPosition.setComment(quay.getDescription().getValue());
+    private void mapDescription(SiteElement_VersionStructure site, StopArea boardingPosition) {
+        if (site.getDescription() != null) {
+            if (StringUtils.isNotBlank(site.getDescription().getValue())) {
+                boardingPosition.setComment(site.getDescription().getValue());
             }
         }
     }
@@ -164,6 +164,7 @@ public class StopAreaMapper {
         mapFareZone(stopPlace, stopArea);
         mapTtsStopName(stopPlace, stopArea);
         mapAlternativeTexts(stopPlace, stopArea);
+        mapDescription(stopPlace, stopArea);
         return stopArea;
     }
 
