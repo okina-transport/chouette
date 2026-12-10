@@ -1,12 +1,12 @@
 package mobi.chouette.exchange.gtfs.model.importer;
 
 import java.io.IOException;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
 public abstract class IndexFactory {
 
-	public static Map<String, IndexFactory> factories = new HashMap<String, IndexFactory>();
+	public static Map<String, IndexFactory> factories = new ConcurrentHashMap<String, IndexFactory>();
 
 	@SuppressWarnings("rawtypes")
 	protected abstract Index create(String path) throws IOException;

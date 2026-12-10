@@ -2,12 +2,12 @@ package mobi.chouette.exchange.netexprofile.importer.validation;
 
 import mobi.chouette.common.Context;
 
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
 public abstract class ExternalReferenceValidatorFactory {
 
-    public static Map<String, ExternalReferenceValidatorFactory> factories = new HashMap<String, ExternalReferenceValidatorFactory>();
+    public static Map<String, ExternalReferenceValidatorFactory> factories = new ConcurrentHashMap<String, ExternalReferenceValidatorFactory>();
 
     protected abstract ExternalReferenceValidator create(Context context);
 

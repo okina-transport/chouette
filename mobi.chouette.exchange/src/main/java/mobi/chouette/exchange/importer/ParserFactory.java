@@ -1,12 +1,12 @@
 package mobi.chouette.exchange.importer;
 
 import java.io.IOException;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
 public abstract class ParserFactory {
 
-	protected static Map<String, ParserFactory> factories = new HashMap<String, ParserFactory>();
+	protected static Map<String, ParserFactory> factories = new ConcurrentHashMap<String, ParserFactory>();
 
 	protected abstract Parser create();
 

@@ -1,13 +1,13 @@
 package mobi.chouette.exchange.validation;
 
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
 import mobi.chouette.common.Context;
 
 public abstract class ValidatorFactory {
 
-	public static Map<String, ValidatorFactory> factories = new HashMap<String, ValidatorFactory>();
+	public static Map<String, ValidatorFactory> factories = new ConcurrentHashMap<String, ValidatorFactory>();
 
 	protected abstract Validator<?> create(Context context);
 

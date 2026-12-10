@@ -1,13 +1,13 @@
 package mobi.chouette.exchange;
 
 import java.io.IOException;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
 
 public abstract class ProcessingCommandsFactory {
 
-	   public static Map<String, ProcessingCommandsFactory> factories = new HashMap<String, ProcessingCommandsFactory>();
+	   public static Map<String, ProcessingCommandsFactory> factories = new ConcurrentHashMap<String, ProcessingCommandsFactory>();
 
 	   protected abstract ProcessingCommands create() throws IOException;
 
