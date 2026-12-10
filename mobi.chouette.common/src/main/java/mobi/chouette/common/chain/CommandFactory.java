@@ -1,14 +1,14 @@
 package mobi.chouette.common.chain;
 
 import java.io.IOException;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
 import javax.naming.InitialContext;
 
 public abstract class CommandFactory {
 
-    public static Map<String, CommandFactory> factories = new HashMap<>();
+    public static Map<String, CommandFactory> factories = new ConcurrentHashMap<>();
 
     protected abstract Command create(InitialContext context) throws IOException;
 

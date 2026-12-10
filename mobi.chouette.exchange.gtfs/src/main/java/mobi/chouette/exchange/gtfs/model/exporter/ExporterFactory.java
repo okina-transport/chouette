@@ -1,12 +1,12 @@
 package mobi.chouette.exchange.gtfs.model.exporter;
 
 import java.io.IOException;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
 public abstract class ExporterFactory {
 
-	public static Map<String,ExporterFactory> factories = new HashMap<>();
+	public static Map<String,ExporterFactory> factories = new ConcurrentHashMap<>();
 
 	protected abstract Exporter<?> create(String path) throws IOException;
 

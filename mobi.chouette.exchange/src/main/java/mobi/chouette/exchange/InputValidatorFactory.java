@@ -1,13 +1,13 @@
 package mobi.chouette.exchange;
 
 import java.io.IOException;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
 
 public abstract class InputValidatorFactory {
 
-	   public static Map<String, InputValidatorFactory> factories = new HashMap<String, InputValidatorFactory>();
+	   public static Map<String, InputValidatorFactory> factories = new ConcurrentHashMap<String, InputValidatorFactory>();
 
 	   protected abstract InputValidator create() throws IOException;
 

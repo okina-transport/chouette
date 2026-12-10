@@ -2,12 +2,12 @@ package mobi.chouette.exchange.netexprofile.importer.validation;
 
 import mobi.chouette.common.Context;
 
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
 public abstract class NetexProfileValidatorFactory {
 
-    public static Map<String, NetexProfileValidatorFactory> factories = new HashMap<String, NetexProfileValidatorFactory>();
+    public static Map<String, NetexProfileValidatorFactory> factories = new ConcurrentHashMap<String, NetexProfileValidatorFactory>();
 
     protected abstract NetexProfileValidator create(Context context) throws ClassNotFoundException;
 
