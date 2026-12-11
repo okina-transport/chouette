@@ -265,6 +265,10 @@ public class ServiceCalendarFrameParser extends NetexParser implements Parser, C
                     }
                 }
 
+                if ((fromDay == null && fromDate == null) || (toDay == null && toDate == null)) {
+                    log.warn("Unable to resolve start/end of operating period " + operatingPeriodIdRef + " referenced by DayTypeAssignment " + dayTypeAssignment.getId() + ". Ignored");
+                    continue;
+                }
 
                 java.time.LocalDate startDate;
                 java.time.LocalDate endDate;

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PublicationDelivery xmlns="http://www.netex.org.uk/netex" xmlns:core="http://www.netex.org.uk/netex" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:siri="http://www.siri.org.uk/siri" version="1.0">
+  <PublicationTimestamp>2026-11-29T22:38:57+00:00</PublicationTimestamp>
+  <ParticipantRef>test</ParticipantRef>
+  <dataObjects>
+    <GeneralFrame id="FR:GeneralFrame:NETEX_CALENDRIER:" version="any">
+      <ValidBetween>
+        <FromDate>2026-11-29T00:00:00.638Z</FromDate>
+        <ToDate>2027-08-29T00:00:00.000Z</ToDate>
+      </ValidBetween>
+      <members>
+        <DayType id="FR:DayType:1001-LAMJV:" version="any"/>
+        <DayTypeAssignment id="FR:DayTypeAssignment:1001-LAMJV:" version="any" order="1">
+          <OperatingPeriodRef ref="FR:UicOperatingPeriod:1001-LAMJV:"/>
+          <DayTypeRef ref="FR:DayType:1001-LAMJV:"/>
+        </DayTypeAssignment>
+        <UicOperatingPeriod id="FR:UicOperatingPeriod:1001-LAMJV:" version="any">
+          <FromDate>2026-11-30T00:00:00+00:00</FromDate>
+          <ValidDayBits>11111001111100</ValidDayBits>
+        </UicOperatingPeriod>
+      </members>
+    </GeneralFrame>
+  </dataObjects>
+</PublicationDelivery>
