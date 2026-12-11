@@ -429,7 +429,8 @@ public class PublicationDeliveryParser extends NetexParser implements Parser, Co
 
 
 		//operating period construction
-		List<JAXBElement<? extends DataManagedObjectStructure>> rawOperatingPeriods = NetexObjectUtil.getMembersAsJaxb(org.rutebanken.netex.model.OperatingPeriod.class, members);
+		List<JAXBElement<? extends DataManagedObjectStructure>> rawOperatingPeriods = new ArrayList<>(NetexObjectUtil.getMembersAsJaxb(org.rutebanken.netex.model.OperatingPeriod.class, members));
+		rawOperatingPeriods.addAll(NetexObjectUtil.getMembersAsJaxb(org.rutebanken.netex.model.UicOperatingPeriod.class, members));
 		if (!rawOperatingPeriods.isEmpty()){
 			OperatingPeriodsInFrame_RelStructure operatingPeriodStruct = netexFactory.createOperatingPeriodsInFrame_RelStructure();
 			List<OperatingPeriod_VersionStructure> castedOperatingPeriods = rawOperatingPeriods.stream()

@@ -98,6 +98,25 @@ public class ServiceCalendarFrameParserTest {
 		Assert.assertEquals(t2.getEffectiveDates().size(), 0);
 	}
 
+	@Test
+	public void testParseGeneralFrameWithUicOperatingPeriod() throws Exception {
+
+		Referential referential = new Referential();
+
+		// Used to fail with NullPointerException: UicOperatingPeriod members of GeneralFrame were dropped
+		parseIntoReferential(referential, "src/test/data/netexFranceProfile/calendarUicOperatingPeriodTest.xml");
+
+		Timetable t = referential.getTimetables().get("KOL:Timetable:1001-LAMJV");
+		Assert.assertNotNull(t);
+		Assert.assertTrue(t.getPeriods().isEmpty());
+		// ValidDayBits 11111001111100 from Monday 2026-11-30: two weeks, Monday to Friday
+		Assert.assertEquals(t.getCalendarDays().size(), 14);
+		Assert.assertEquals(t.getEffectiveDates().size(), 10);
+		Assert.assertTrue(t.getEffectiveDates().contains(java.time.LocalDate.parse("2026-11-30")));
+		Assert.assertTrue(t.getEffectiveDates().contains(java.time.LocalDate.parse("2026-12-11")));
+		Assert.assertFalse(t.getEffectiveDates().contains(java.time.LocalDate.parse("2026-12-05")));
+	}
+
 	protected void parseIntoReferential(Referential referential, String netedFilePath)
 			throws JAXBException, XMLStreamException, IOException, SAXException, Exception {
 		Context context = new Context();
