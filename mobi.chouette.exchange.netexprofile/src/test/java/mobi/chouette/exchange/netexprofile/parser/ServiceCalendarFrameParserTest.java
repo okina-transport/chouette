@@ -108,13 +108,20 @@ public class ServiceCalendarFrameParserTest {
 
 		Timetable t = referential.getTimetables().get("KOL:Timetable:1001-LAMJV");
 		Assert.assertNotNull(t);
-		Assert.assertTrue(t.getPeriods().isEmpty());
-		// ValidDayBits 11111001111100 from Monday 2026-11-30: two weeks, Monday to Friday
-		Assert.assertEquals(t.getCalendarDays().size(), 14);
-		Assert.assertEquals(t.getEffectiveDates().size(), 10);
-		Assert.assertTrue(t.getEffectiveDates().contains(java.time.LocalDate.parse("2026-11-30")));
-		Assert.assertTrue(t.getEffectiveDates().contains(java.time.LocalDate.parse("2026-12-11")));
-		Assert.assertFalse(t.getEffectiveDates().contains(java.time.LocalDate.parse("2026-12-05")));
+		// ValidDayBits 11111001111100 from Monday 2026-11-30: two weeks, Monday to Friday.
+		// Only active days are kept (a 0 bit is not an exclusion), so the dates can be compacted into a period + day types
+		Assert.assertTrue(t.getExcludedDates().isEmpty());
+		java.time.LocalDate day = java.time.LocalDate.parse("2026-11-23");
+		int activeDays = 0;
+		for (; day.isBefore(java.time.LocalDate.parse("2026-12-21")); day = day.plusDays(1)) {
+			if (t.isActiveOn(day)) {
+				activeDays++;
+			}
+		}
+		Assert.assertEquals(activeDays, 10);
+		Assert.assertTrue(t.isActiveOn(java.time.LocalDate.parse("2026-11-30")));
+		Assert.assertTrue(t.isActiveOn(java.time.LocalDate.parse("2026-12-11")));
+		Assert.assertFalse(t.isActiveOn(java.time.LocalDate.parse("2026-12-05")));
 	}
 
 	protected void parseIntoReferential(Referential referential, String netedFilePath)

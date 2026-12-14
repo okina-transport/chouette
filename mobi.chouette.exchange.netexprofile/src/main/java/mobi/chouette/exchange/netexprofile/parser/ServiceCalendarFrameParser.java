@@ -353,10 +353,14 @@ public class ServiceCalendarFrameParser extends NetexParser implements Parser, C
         for (int dayIndex = 0; dayIndex < uicOpPeriod.getValidDayBits().length(); dayIndex++) {
             char currBit = uicOpPeriod.getValidDayBits().charAt(dayIndex);
 
-            CalendarDay calendarDay = new CalendarDay();
-            calendarDay.setDate(currDate);
-            calendarDay.setIncluded(currBit == '1');
-            timetable.getCalendarDays().add(calendarDay);
+            // Only active days are kept: a '0' bit means "not covered by this period", not an exclusion
+            // (storing it as an excluded date would cancel other assignments of the same DayType and bloat the timetable)
+            if (currBit == '1') {
+                CalendarDay calendarDay = new CalendarDay();
+                calendarDay.setDate(currDate);
+                calendarDay.setIncluded(true);
+                timetable.getCalendarDays().add(calendarDay);
+            }
             currDate = currDate.plusDays(1);
         }
 

@@ -38,6 +38,17 @@ public class NetexCalendrierWriter extends AbstractNetexWriter {
             });
         }
 
+        if (MapUtils.isNotEmpty(exportableNetexData.getSharedUicOperatingPeriods())) {
+            exportableNetexData.getSharedUicOperatingPeriods().values().forEach(op -> {
+                if (op.getFromDate() != null) {
+                    allDates.add(op.getFromDate());
+                }
+                if (op.getToDate() != null) {
+                    allDates.add(op.getToDate());
+                }
+            });
+        }
+
         if (CollectionUtils.isNotEmpty(exportableNetexData.getSharedDayTypeAssignments())) {
             exportableNetexData.getSharedDayTypeAssignments().stream()
                     .map(DayTypeAssignment_VersionStructure::getDate)

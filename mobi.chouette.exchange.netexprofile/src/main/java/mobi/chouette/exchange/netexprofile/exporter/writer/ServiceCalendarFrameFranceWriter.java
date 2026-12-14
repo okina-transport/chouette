@@ -6,6 +6,7 @@ import org.apache.commons.collections.MapUtils;
 import org.rutebanken.netex.model.DayType;
 import org.rutebanken.netex.model.DayTypeAssignment;
 import org.rutebanken.netex.model.OperatingPeriod;
+import org.rutebanken.netex.model.UicOperatingPeriod;
 
 import javax.xml.bind.Marshaller;
 import javax.xml.stream.XMLStreamWriter;
@@ -22,6 +23,10 @@ public class ServiceCalendarFrameFranceWriter extends AbstractNetexWriter {
 
             if (MapUtils.isNotEmpty(exportableNetexData.getSharedOperatingPeriods())) {
                 writeOperatingPeriodsElement(writer, exportableNetexData, marshaller);
+            }
+
+            if (MapUtils.isNotEmpty(exportableNetexData.getSharedUicOperatingPeriods())) {
+                writeUicOperatingPeriodsElement(writer, exportableNetexData, marshaller);
             }
 
             writeDayTypeAssignmentsElement(writer, exportableNetexData, marshaller);
@@ -54,6 +59,16 @@ public class ServiceCalendarFrameFranceWriter extends AbstractNetexWriter {
         try {
             for (OperatingPeriod operatingPeriod : exportableNetexData.getSharedOperatingPeriods().values()) {
                 marshaller.marshal(netexFactory.createOperatingPeriod(operatingPeriod), writer);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static void writeUicOperatingPeriodsElement(XMLStreamWriter writer, ExportableNetexData exportableNetexData, Marshaller marshaller) {
+        try {
+            for (UicOperatingPeriod uicOperatingPeriod : exportableNetexData.getSharedUicOperatingPeriods().values()) {
+                marshaller.marshal(netexFactory.createUicOperatingPeriod(uicOperatingPeriod), writer);
             }
         } catch (Exception e) {
             throw new RuntimeException(e);
