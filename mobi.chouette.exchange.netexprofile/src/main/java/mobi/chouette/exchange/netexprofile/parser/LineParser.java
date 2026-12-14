@@ -167,7 +167,9 @@ public class LineParser implements Parser, Constant {
                 bookingArrangement.setBuyWhen(flexibleLine.getBuyWhen().stream().map(NetexParserUtils::toPurchaseMoment).collect(Collectors.toList()));
                 bookingArrangement.setBookingMethods(flexibleLine.getBookingMethods().stream().map(NetexParserUtils::toBookingMethod).collect(Collectors.toList()));
                 bookingArrangement.setLatestBookingTime(flexibleLine.getLatestBookingTime());
-                bookingArrangement.setMinimumBookingPeriod(TimeUtil.fromXmlDuration(flexibleLine.getMinimumBookingPeriod()));
+                if (flexibleLine.getMinimumBookingPeriod() != null) {
+                    bookingArrangement.setMinimumBookingPeriod(TimeUtil.fromXmlDuration(flexibleLine.getMinimumBookingPeriod()));
+                }
 
                 bookingArrangement.setBookingContact(contactStructureParser.parse(flexibleLine.getBookingContact()));
 

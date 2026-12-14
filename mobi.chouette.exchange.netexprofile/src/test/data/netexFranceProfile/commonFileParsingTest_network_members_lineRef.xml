@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PublicationDelivery xmlns="http://www.netex.org.uk/netex" xmlns:core="http://www.netex.org.uk/netex" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:siri="http://www.siri.org.uk/siri" version="1.0">
+  <PublicationTimestamp>2026-11-29T22:38:24+00:00</PublicationTimestamp>
+  <ParticipantRef>test</ParticipantRef>
+  <dataObjects>
+    <CompositeFrame version="any" id="FR:CompositeFrame:NETEX_LIGNE:TST:">
+      <frames>
+        <ServiceFrame id="FR:ServiceFrame:TST:" version="any">
+          <Network id="FR:Network:TST:" version="any">
+            <Name>TEST NETWORK</Name>
+            <members>
+              <LineRef ref="FR:Line:10:"/>
+              <LineRef ref="FR:Line:61F:"/>
+            </members>
+          </Network>
+        </ServiceFrame>
+        <ServiceFrame id="FR:ServiceFrame:TST_LINES:" version="any">
+          <lines>
+            <Line id="FR:Line:10:" version="any">
+              <Name>LINE TEN</Name>
+              <TransportMode>bus</TransportMode>
+              <PublicCode>10</PublicCode>
+              <PrivateCode>24</PrivateCode>
+            </Line>
+            <FlexibleLine id="FR:Line:61F:" version="any">
+              <Name>FLEXIBLE LINE</Name>
+              <TransportMode>bus</TransportMode>
+              <PublicCode>61F</PublicCode>
+              <PrivateCode>228</PrivateCode>
+              <FlexibleLineType>mixedFlexibleAndFixed</FlexibleLineType>
+            </FlexibleLine>
+          </lines>
+        </ServiceFrame>
+      </frames>
+    </CompositeFrame>
+  </dataObjects>
+</PublicationDelivery>
