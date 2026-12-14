@@ -179,6 +179,39 @@ public class NetexFranceProfileImportTest {
     }
 
 
+    @Test(groups = { "parseCommonFile" }, description = "common file with Network members LineRef and ServiceFrame lines should be parsed")
+    public void verifyCommonFileParsingWithNetworkMembersLineRef() throws Exception {
+        // Arrange
+        String testFileName = "commonFileParsingTest_network_members_lineRef.xml";
+        Context importContext = initContext();
+
+        // Act
+        launchParsing(importContext, testFileName);
+
+        // Assert
+        Referential referential = (Referential) importContext.get(REFERENTIAL);
+        Network network = referential.getSharedPTNetworks().get("TESTORGANISATION:Network:TST");
+        Assert.assertNotNull(network, "network was not parsed");
+        Assert.assertEquals(network.getLines().size(), 2, "network lines were not parsed correctly");
+
+        Map<String, Line> sharedLines = referential.getSharedLines();
+        Assert.assertEquals(sharedLines.size(), 2, "common file lines were not shared");
+
+        Line line10 = sharedLines.get("TESTORGANISATION:Line:10");
+        Assert.assertNotNull(line10);
+        Assert.assertEquals(line10.getName(), "LINE TEN");
+        Assert.assertEquals(line10.getNumber(), "10");
+        Assert.assertEquals(line10.getRegistrationNumber(), "24");
+        Assert.assertEquals(line10.getTransportModeName(), TransportModeNameEnum.Bus);
+        Assert.assertSame(line10.getNetwork(), network, "Problem between line-network link");
+
+        Line flexibleLine = sharedLines.get("TESTORGANISATION:Line:61F");
+        Assert.assertNotNull(flexibleLine);
+        Assert.assertEquals(flexibleLine.getName(), "FLEXIBLE LINE");
+        Assert.assertTrue(flexibleLine.getFlexibleService());
+        Assert.assertSame(flexibleLine.getNetwork(), network, "Problem between line-network link");
+    }
+
     @Test(groups = { "parseLineFile" }, description = "line file should be parsed")
     public void verifyLineFileParsing() throws Exception {
 

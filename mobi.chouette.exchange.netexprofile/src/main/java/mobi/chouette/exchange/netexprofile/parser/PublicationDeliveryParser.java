@@ -177,10 +177,32 @@ public class PublicationDeliveryParser extends NetexParser implements Parser, Co
 				currLine.getRoutes().forEach(route -> createMissingRouteLinksForRoute(referential, route));
 			}
 
+		} else {
+			shareCommonLines(referential);
 		}
 
 		// post processing
 		 sortStopPoints(referential);
+	}
+
+	/**
+	 * Save lines built while parsing a common file into "sharedLines", since "lines" is cleared before each line file.
+	 * This covers lines only known through a Network (Network/members/LineRef, MainLineRef, GroupOfLines members),
+	 * whose network association would otherwise be lost.
+	 * An already shared line is kept, unless it was not filled and the new one is.
+	 */
+	private void shareCommonLines(Referential referential) {
+		for (Line line : referential.getLines().values()) {
+			Line sharedLine = referential.getSharedLines().get(line.getObjectId());
+			if (sharedLine == null || (!sharedLine.isFilled() && line.isFilled())) {
+				if (sharedLine != null && line.getNetwork() == null) {
+					line.setNetwork(sharedLine.getNetwork());
+				}
+				referential.getSharedLines().put(line.getObjectId(), line);
+			} else if (sharedLine != line && sharedLine.getNetwork() == null && line.getNetwork() != null) {
+				sharedLine.setNetwork(line.getNetwork());
+			}
+		}
 	}
 
 	private void sortStopPoints(Referential referential) {
@@ -893,6 +915,10 @@ public class PublicationDeliveryParser extends NetexParser implements Parser, Co
 					context.put(NETEX_LINE_DATA_CONTEXT, journeyPatternStruct);
 					journeyPatternParser.parse(context);
 				}
+			} else if (serviceFrame.getLines() != null) {
+				// Lines defined in a common file (e.g. lines referenced by Network/members/LineRef):
+				// parse them so that line files, which only hold LineRef, can be fed with their data
+				parseLines(context, serviceFrame.getLines().getLine_());
 			}
 		}
 	}
