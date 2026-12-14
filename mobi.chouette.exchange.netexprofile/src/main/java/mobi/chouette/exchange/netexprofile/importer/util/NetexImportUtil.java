@@ -53,13 +53,13 @@ public class NetexImportUtil {
         return composeObjectId(type,prefix,netexId);
     }
 
-    public static String composeOperatorIdFromNetexId( String prefix, String netexId){
+    public static String composeOperatorIdFromNetexId(String prefix, String netexId){
         String[] tokens = netexId.split(":");
-        if (tokens.length != 4){
-            throw new IllegalArgumentException("Netex Id should always have 4 parts. id in error:" + netexId);
+        if (tokens.length != 3 && tokens.length != 4) {
+            throw new IllegalArgumentException("Netex Id should always have 3 or 4 parts. id in error:" + netexId);
         }
         String organisationCode = tokens[2].endsWith("o") ? tokens[2] : tokens[2] + "o";
-        return composeObjectId("Operator",prefix,organisationCode);
+        return composeObjectId("Operator", prefix, organisationCode);
     }
 
     /**
