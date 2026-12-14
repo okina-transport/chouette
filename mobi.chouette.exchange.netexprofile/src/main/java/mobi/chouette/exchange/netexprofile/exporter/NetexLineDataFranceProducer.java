@@ -102,6 +102,7 @@ public class NetexLineDataFranceProducer extends NetexProducer implements Consta
 
         processAlternateIdentifier(exportableNetexData.getSharedDayTypes().values(), parameters);
         processAlternateIdentifier(exportableNetexData.getSharedOperatingPeriods().values(), parameters);
+        processAlternateIdentifier(exportableNetexData.getSharedUicOperatingPeriods().values(), parameters);
         processAlternateIdentifier(exportableNetexData.getSharedDayTypeAssignments(), parameters);
         processAlternateIdentifier(exportableNetexData.getSharedNetworks().values(), parameters);
         processAlternateIdentifier(exportableNetexData.getSharedLines().values(), parameters);

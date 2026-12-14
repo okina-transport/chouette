@@ -63,6 +63,8 @@ public class ExportableNetexData {
 
     private Map<String, OperatingPeriod> sharedOperatingPeriods = new HashMap<>();
 
+    private Map<String, UicOperatingPeriod> sharedUicOperatingPeriods = new HashMap<>();
+
     private List<ServiceJourneyInterchange> serviceJourneyInterchanges = new ArrayList<>();
 
     private List<Direction> directions = new ArrayList<>();
@@ -107,6 +109,7 @@ public class ExportableNetexData {
         sharedDayTypes.clear();
         sharedDayTypeAssignments.clear();
         sharedOperatingPeriods.clear();
+        sharedUicOperatingPeriods.clear();
         commonCondition = null;
         sharedCodespaces.clear();
         sharedNetworks.clear();
