@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>mobi.chouette</groupId>
     <artifactId>mobi.chouette</artifactId>
-    <version>5.4.5-school-iti-do-not-delete</version>
+    <version>5.4.6.1-school-iti-do-not-delete</version>
 
     <packaging>pom</packaging>
 

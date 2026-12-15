@@ -9,9 +9,10 @@ RUN yum list installed iproute \
         && yum makecache \
         && yum -y install iproute \
         && yum install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-7-x86_64/pgdg-redhat-repo-latest.noarch.rpm && \
+          sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/pgdg-redhat-all.repo && \
           yum install -y http://static.okina.fr/epel-release-latest-7.noarch.rpm && \
           yum install -y libzstd && \
-          yum -y install postgresql15
+          yum -y --enablerepo=pgdg15 --enablerepo=pgdg-common install postgresql15
 
 COPY chouette_iev/target/chouette.ear /tmp/chouette.ear
 
