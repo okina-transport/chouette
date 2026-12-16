@@ -28,6 +28,7 @@ public class Application extends javax.ws.rs.core.Application implements
 		Set<Class<?>> result = new HashSet<>();
 		result.add(RestService.class);
 		result.add(RestAdmin.class);
+		result.add(RestThSm.class);
 		result.add(RestStatisticsService.class);
 		result.add(RestNetexStopPlaceService.class);
 		result.add(HealthResource.class);
@@ -51,8 +52,7 @@ public class Application extends javax.ws.rs.core.Application implements
 
 	@Override
 	public Map<String, Object> getProperties() {
-		Map<String, Object> result = new HashMap<String, Object>();
-		return result;
+		return new HashMap<>();
 	}
 
 	@Override
