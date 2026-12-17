@@ -10,6 +10,8 @@ import mobi.chouette.common.chain.CommandFactory;
 import mobi.chouette.dao.RouteDAO;
 import mobi.chouette.dao.RoutePointDAO;
 import mobi.chouette.dao.RouteSectionDAO;
+import mobi.chouette.dao.VehicleJourneyAtStopDAO;
+import mobi.chouette.dao.VehicleJourneyDAO;
 import mobi.chouette.model.*;
 import mobi.chouette.model.type.PTDirectionEnum;
 import org.apache.commons.collections4.CollectionUtils;
@@ -39,6 +41,10 @@ public class RouteMergerCommand implements Command {
     private RouteSectionDAO routeSectionDAO;
     @EJB
     private RoutePointDAO routePointDAO;
+    @EJB
+    private VehicleJourneyDAO vehicleJourneyDAO;
+    @EJB
+    private VehicleJourneyAtStopDAO vehicleJourneyAtStopDAO;
     private final Map<Long, Set<PTDirectionEnum>> lineDirections = new HashMap<>();
 
     public static final Comparator<StopPoint> STOP_POINT_POSITION_COMPARATOR = Comparator.comparingInt(StopPoint::getPosition);
@@ -53,6 +59,8 @@ public class RouteMergerCommand implements Command {
 
 
         Monitor monitor = MonitorFactory.start(COMMAND);
+        // bean @Stateless mutualisé : la map ne doit pas conserver les lignes d'un job précédent
+        lineDirections.clear();
         buildLineDirectionsMap();
 
         GtfsImportParameters params = (GtfsImportParameters) context.get(CONFIGURATION);
@@ -60,6 +68,13 @@ public class RouteMergerCommand implements Command {
 		for (Map.Entry<Long, Set<PTDirectionEnum>> lineDirectionEntry : lineDirections.entrySet()) {
 			for (PTDirectionEnum ptDirectionEnum : lineDirectionEntry.getValue()) {
 				launchMergeForLineAndDirection(lineDirectionEntry.getKey(), ptDirectionEnum, params.isRenameRoutesAfterMerge());
+				// Ecriture en base puis vidage de la session Hibernate, pour éviter qu'elle grossisse
+				// et que chaque auto-flush revérifie toutes les entités déjà chargées
+				long flushStart = System.nanoTime();
+				routeDAO.flush();
+				routeDAO.clear();
+				log.info("RouteMerger timing lineId=" + lineDirectionEntry.getKey() + " direction=" + ptDirectionEnum
+						+ " : final flush+clear=" + elapsedMs(flushStart) + " ms");
 
 			}
 
@@ -186,8 +201,10 @@ public class RouteMergerCommand implements Command {
      */
     private boolean mergeLineAndDirection(Long lineId, PTDirectionEnum ptDirectionEnum) {
 
-
+        MergeTimings timings = new MergeTimings();
+        long start = System.nanoTime();
         List<Route> routes = routeDAO.findByLineIdAndDirection(lineId, ptDirectionEnum);
+        timings.findRoutesMs = elapsedMs(start);
         routes = routes.stream().filter(r -> CollectionUtils.isNotEmpty(r.getStopPoints())).collect(Collectors.toList());
 
         if (CollectionUtils.isEmpty(routes) || routes.size() == 1) {
@@ -210,15 +227,19 @@ public class RouteMergerCommand implements Command {
             for (Route otherRoute : orderedOtherRoutes) {
                 // looping on each other route and trying to merge the currentRoute with one of any other route
 
-                if (checkAndMergeIfPossible(currentRouteTryingToMerge, otherRoute)) {
+                if (checkAndMergeIfPossible(currentRouteTryingToMerge, otherRoute, timings)) {
                     // a merge has been done for the current line/direction. Exiting the process on this loop.
                     // (to avoid working on old data that have already been merged)
+                    timings.totalMs = elapsedMs(start);
+                    log.info("RouteMerger timing lineId=" + lineId + " direction=" + ptDirectionEnum + " : " + timings);
                     return true;
                 }
             }
         }
 
         // no merge has been done for this line/direction
+        log.info("RouteMerger timing lineId=" + lineId + " direction=" + ptDirectionEnum + " : no merge, total=" + elapsedMs(start)
+                + " ms, findRoutes=" + timings.findRoutesMs + " ms (" + routes.size() + " routes)");
         return false;
 
     }
@@ -290,18 +311,16 @@ public class RouteMergerCommand implements Command {
      * @param otherRoute yep, and this is the other route
      * @return true if rouge merged, false otherwise
      */
-    private boolean checkAndMergeIfPossible(Route currentRouteTryingToMerge, Route otherRoute) {
+    private boolean checkAndMergeIfPossible(Route currentRouteTryingToMerge, Route otherRoute, MergeTimings timings) {
 
         if (areRoutesCompatibles(otherRoute, currentRouteTryingToMerge)) {
-            mergeRoutes(otherRoute, currentRouteTryingToMerge);
-            completeRouteInformations(currentRouteTryingToMerge);
+            mergeAndComplete(otherRoute, currentRouteTryingToMerge, timings);
             // a merge has been done. Loop can be stopped
             return true;
         }
 
         if (areRoutesCompatibles(currentRouteTryingToMerge, otherRoute)) {
-            mergeRoutes(currentRouteTryingToMerge, otherRoute);
-            completeRouteInformations(otherRoute);
+            mergeAndComplete(currentRouteTryingToMerge, otherRoute, timings);
             // a merge has been done. Loop can be stopped
             return true;
         }
@@ -309,6 +328,15 @@ public class RouteMergerCommand implements Command {
         //no merge has been done
         return false;
 
+    }
+
+    private void mergeAndComplete(Route fromRoute, Route destinationRoute, MergeTimings timings) {
+        long start = System.nanoTime();
+        mergeRoutes(fromRoute, destinationRoute, timings);
+        timings.mergeMs = elapsedMs(start);
+        start = System.nanoTime();
+        completeRouteInformations(destinationRoute);
+        timings.completeMs = elapsedMs(start);
     }
 
     /**
@@ -319,7 +347,8 @@ public class RouteMergerCommand implements Command {
      * @param destinationRoute
      * 		the route that will hold all data from the 2 routes
      */
-    private void mergeRoutes(Route fromRoute, Route destinationRoute) {
+    private void mergeRoutes(Route fromRoute, Route destinationRoute, MergeTimings timings) {
+        long start = System.nanoTime();
         log.info("lineId :" + fromRoute.getLine().getId() + " direction:" + fromRoute.getDirection().toString());
         log.info("Merging route : " + generateRoutePathLog(fromRoute));
         log.info("into route : " + generateRoutePathLog(destinationRoute));
@@ -328,6 +357,8 @@ public class RouteMergerCommand implements Command {
         List<StopPoint> pointListFromRoute = new ArrayList<>(fromRoute.getStopPoints());
 
         Integer previousPosition = null;
+        // new stop point id by replaced stop point id, applied to vehicle journey at stops in one UPDATE
+        Map<Long, Long> newStopPointIdByOldId = new HashMap<>();
 
 
         for (StopPoint currentFromStopPoint : pointListFromRoute) {
@@ -339,6 +370,7 @@ public class RouteMergerCommand implements Command {
             if (toStopPointOpt.isPresent()) {
                 toStopPoint = toStopPointOpt.get();
                 replaceStopPoint(fromRoute, currentFromStopPoint, toStopPoint);
+                newStopPointIdByOldId.put(currentFromStopPoint.getId(), toStopPoint.getId());
                 previousPosition = toStopPoint.getPosition();
             } else {
                 int targetPosition = previousPosition == null ? 0 : previousPosition + 1;
@@ -350,11 +382,24 @@ public class RouteMergerCommand implements Command {
         }
 
 
+        timings.stopPointsMs = elapsedMs(start);
+        timings.nbStopPoints = pointListFromRoute.size();
+        timings.nbReplacedStopPoints = newStopPointIdByOldId.size();
+
+        // Must run before the deletion of fromRoute stop points is flushed (FK on delete cascade on vehicle_journey_at_stops)
+        start = System.nanoTime();
+        timings.nbVjasUpdated = vehicleJourneyAtStopDAO.replaceStopPoints(newStopPointIdByOldId);
+        timings.vjasUpdateMs = elapsedMs(start);
+
         // After all stop points have been replaced in journey patterns of fromRoute, all journey patterns can be moved to destinationRoute
 
         List<JourneyPattern> journeyPatternsToMove = new ArrayList<>(fromRoute.getJourneyPatterns());
 
-        journeyPatternsToMove.forEach(journeyPattern -> moveJourneyPatternToRoute(journeyPattern, destinationRoute));
+        journeyPatternsToMove.forEach(journeyPattern -> journeyPattern.setRoute(destinationRoute));
+        start = System.nanoTime();
+        timings.nbVjUpdated = vehicleJourneyDAO.updateRouteOfJourneyPatterns(journeyPatternsToMove.stream().map(JourneyPattern::getId).collect(Collectors.toList()), destinationRoute.getId());
+        timings.vjUpdateMs = elapsedMs(start);
+        timings.nbJourneyPatterns = journeyPatternsToMove.size();
 
         destinationRoute.getStopPoints().sort(STOP_POINT_POSITION_COMPARATOR);
         log.info("new route : " + generateRoutePathLog(destinationRoute));
@@ -363,22 +408,6 @@ public class RouteMergerCommand implements Command {
         fromRoute.getRoutePoints().clear();
         fromRoute.getJourneyPatterns().clear();
         routeDAO.delete(fromRoute);
-    }
-
-    /**
-     * Move a journeyPattern to a new route
-     * also update route association in vehicleJourneys
-     * @param journeyPattern
-     * 	the journey pattern to update
-     * @param newRoute
-     * 	the new route on which the journey pattern must be associated
-     */
-    private void moveJourneyPatternToRoute(JourneyPattern journeyPattern, Route newRoute) {
-
-        journeyPattern.setRoute(newRoute);
-        for (VehicleJourney vehicleJourney : journeyPattern.getVehicleJourneys()) {
-            vehicleJourney.setRoute(newRoute);
-        }
     }
 
     /**
@@ -475,7 +504,6 @@ public class RouteMergerCommand implements Command {
             journeyPattern.setArrivalStopPoint(newStopPoint);
         }
 
-        replaceStopPointInVehicleJourneyAtStops(journeyPattern, oldStopPoint, newStopPoint);
         replaceStopPointInRouteSections(journeyPattern, oldStopPoint, newStopPoint);
     }
 
@@ -493,23 +521,6 @@ public class RouteMergerCommand implements Command {
 
         }
 
-    }
-
-    /***
-     * Replace old stop point by new stop point, in vehicleJourneyAt stop
-     * @param journeyPattern journey pattern
-     * @param oldStopPoint old stop point
-     * @param newStopPoint new stop point
-     */
-    private void replaceStopPointInVehicleJourneyAtStops(JourneyPattern journeyPattern, StopPoint oldStopPoint, StopPoint newStopPoint) {
-
-        for (VehicleJourney vehicleJourney : journeyPattern.getVehicleJourneys()) {
-            for (VehicleJourneyAtStop vehicleJourneyAtStop : vehicleJourney.getVehicleJourneyAtStops()) {
-                if (vehicleJourneyAtStop.getStopPoint().equals(oldStopPoint)) {
-                    vehicleJourneyAtStop.setStopPoint(newStopPoint);
-                }
-            }
-        }
     }
 
     /**
@@ -766,6 +777,43 @@ public class RouteMergerCommand implements Command {
                 lineDirections.put(lineId, directionSet);
             }
             directionSet.add(direction);
+        }
+    }
+
+    private static long elapsedMs(long startNanos) {
+        return (System.nanoTime() - startNanos) / 1_000_000;
+    }
+
+    /**
+     * Durations of the steps of one merge, logged to find where the time goes.
+     * Hibernate auto-flushes run inside the queries, so their time is counted in the step that runs the query.
+     */
+    private static class MergeTimings {
+        long findRoutesMs;
+        long mergeMs;
+        long stopPointsMs;
+        long vjasUpdateMs;
+        long vjUpdateMs;
+        long completeMs;
+        long totalMs;
+        int nbStopPoints;
+        int nbReplacedStopPoints;
+        int nbJourneyPatterns;
+        int nbVjasUpdated;
+        int nbVjUpdated;
+
+        @Override
+        public String toString() {
+            long searchMs = totalMs - findRoutesMs - mergeMs - completeMs;
+            long otherMergeMs = mergeMs - stopPointsMs - vjasUpdateMs - vjUpdateMs;
+            return "total=" + totalMs + " ms"
+                    + ", findRoutes=" + findRoutesMs + " ms"
+                    + ", search(compatibility)=" + searchMs + " ms"
+                    + ", merge=" + mergeMs + " ms [stopPoints=" + stopPointsMs + " ms (" + nbStopPoints + " points, " + nbReplacedStopPoints + " replaced)"
+                    + ", vjasUpdate=" + vjasUpdateMs + " ms (" + nbVjasUpdated + " rows)"
+                    + ", vjUpdate=" + vjUpdateMs + " ms (" + nbVjUpdated + " rows, " + nbJourneyPatterns + " journey patterns)"
+                    + ", other=" + otherMergeMs + " ms]"
+                    + ", completeRoute=" + completeMs + " ms";
         }
     }
 

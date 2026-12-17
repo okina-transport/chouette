@@ -6,6 +6,7 @@ import mobi.chouette.model.type.PTDirectionEnum;
 import mobi.chouette.model.type.ServicePosition;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.tuple.Pair;
+import org.hibernate.query.NativeQuery;
 
 import javax.ejb.EJB;
 import javax.ejb.Stateless;
@@ -43,6 +44,20 @@ public class VehicleJourneyDAOImpl extends GenericDAOImpl<VehicleJourney> implem
         return em.createNativeQuery("UPDATE vehicle_journeys SET accessibility_assessment_id = :accessId WHERE objectid IN (:objectIdList)")
                 .setParameter("accessId", accessibilityId)
                 .setParameter("objectIdList", objectIds)
+                .executeUpdate();
+    }
+
+    @Override
+    public int updateRouteOfJourneyPatterns(Collection<Long> journeyPatternIds, Long routeId) {
+        if (CollectionUtils.isEmpty(journeyPatternIds)) {
+            return 0;
+        }
+        return em.createNativeQuery("UPDATE vehicle_journeys SET route_id = :routeId WHERE journey_pattern_id IN (:journeyPatternIds)")
+                .unwrap(NativeQuery.class)
+                // only vehicle_journeys is modified: avoids evicting the whole second level cache and flushing the whole session
+                .addSynchronizedEntityClass(VehicleJourney.class)
+                .setParameter("routeId", routeId)
+                .setParameterList("journeyPatternIds", journeyPatternIds)
                 .executeUpdate();
     }
 

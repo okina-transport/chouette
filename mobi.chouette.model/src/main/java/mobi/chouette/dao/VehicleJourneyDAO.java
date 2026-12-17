@@ -24,4 +24,10 @@ public interface VehicleJourneyDAO extends GenericDAO<VehicleJourney> {
 	List<TheoreticalStopMonitoringInfo> getAllTheoreticalStopMonitoringInfoByDate(LocalDate date);
 
     Collection<VehicleJourney> findAllNewTransaction();
+
+	/**
+	 * Set the route of all vehicle journeys of some journey patterns (bulk SQL update)
+	 * @return number of updated rows
+	 */
+	int updateRouteOfJourneyPatterns(Collection<Long> journeyPatternIds, Long routeId);
 }
