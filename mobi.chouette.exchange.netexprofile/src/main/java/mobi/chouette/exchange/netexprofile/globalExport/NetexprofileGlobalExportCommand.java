@@ -17,12 +17,17 @@ import mobi.chouette.model.admin.GlobalExportMonitoring;
 import mobi.chouette.model.admin.JobStatus;
 import mobi.chouette.persistence.hibernate.ContextHolder;
 import org.apache.commons.compress.archivers.ArchiveException;
+import org.apache.commons.lang3.Strings;
 
 import javax.ejb.EJB;
 import javax.ejb.Stateless;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -31,6 +36,8 @@ import java.util.Set;
 public class NetexprofileGlobalExportCommand extends AbstractImporterCommand implements Command, Constant {
 
     public static final String COMMAND = "NetexprofileGlobalExportCommand";
+
+    private static final String DEFAULT_MERGED_FILE_NAME = "global_netex.zip";
 
     @EJB
     private GlobalExportMonitoringService globalExportMonitoringService;
@@ -46,7 +53,7 @@ public class NetexprofileGlobalExportCommand extends AbstractImporterCommand imp
 
         JobData jobData = (JobData) context.get(JOB_DATA);
         ActionReport actionReport = (ActionReport) context.get(REPORT);
-        String mergedFileName = parameters.getExportedFileName();
+        String mergedFileName = resolveMergedFileName(parameters);
         Map<String, GlobalExportMonitoring> exportMonitoringByReferential = globalExportMonitoringService.initGlobalMonitoring(exportedReferentialTab, parameters.getExportConfigurationId(), jobData.getId(), ExportType.NETEX);
         GlobalExportMonitoring globalExportMonitoring;
 
@@ -79,12 +86,11 @@ public class NetexprofileGlobalExportCommand extends AbstractImporterCommand imp
         globalExportMonitoringService.saveMonitoringAdminContext(globalExportMonitoring);
         try {
             launchMerge(jobData, mergedFileName);
+            globalExportMonitoring.setStatus(JobStatus.OK);
         } catch (Exception e) {
             log.error(e.getMessage(), e);
             globalExportMonitoring.setStatus(JobStatus.FAILED);
-            globalExportMonitoringService.saveMonitoringAdminContext(globalExportMonitoring);
         }
-        globalExportMonitoring.setStatus(JobStatus.OK);
         globalExportMonitoringService.saveMonitoringAdminContext(globalExportMonitoring);
 
         // Need to put back original referential to release lock
@@ -118,14 +124,31 @@ public class NetexprofileGlobalExportCommand extends AbstractImporterCommand imp
         log.info("Export for referential : {} completed successfully", referential);
     }
 
+    private String resolveMergedFileName(NetexprofileExportParameters parameters) {
+        String fileName = FileUtil.toSafeFileName(parameters.getExportedFileName());
+        if (fileName == null) {
+            String templateName = FileUtil.toSafeFileName(globalExportMonitoringService.findExportTemplateName(parameters.getExportConfigurationId()));
+            fileName = templateName != null ? templateName + ".zip" : DEFAULT_MERGED_FILE_NAME;
+        }
+        fileName = Strings.CI.appendIfMissing(fileName, ".zip");
+        log.info("Merged Netex file name : {}", fileName);
+        return fileName;
+    }
+
     private void launchMerge(JobData jobData, String exportedFileName) throws IOException, ArchiveException {
         String exportDirectory = jobData.getPathName();
+        Path mergedFilePath = Paths.get(exportDirectory, exportedFileName);
+        List<Path> referentialZips = FileUtil.listZip(exportDirectory);
         FileUtil.unzipAllFiles(exportDirectory);
         Set<String> xmlFiles = FileUtil.listFilesOfType(exportDirectory, ".xml", true);
-        FileUtil.deleteFilesByType(exportDirectory, ".zip");
-        FileUtil.createZipFromFiles(xmlFiles,exportDirectory + "/" + exportedFileName);
+        FileUtil.createZipFromFiles(xmlFiles, mergedFilePath.toString());
+        for (Path referentialZip : referentialZips) {
+            if (!referentialZip.equals(mergedFilePath)) {
+                Files.deleteIfExists(referentialZip);
+                log.info("Supprimé: " + referentialZip);
+            }
+        }
         FileUtil.deleteFilesByType(exportDirectory, ".xml");
-
     }
 
     public static class DefaultCommandFactory extends CommandFactory {

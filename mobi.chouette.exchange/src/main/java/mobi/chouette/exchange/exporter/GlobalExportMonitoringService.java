@@ -3,6 +3,7 @@ package mobi.chouette.exchange.exporter;
 import lombok.extern.slf4j.Slf4j;
 import mobi.chouette.dao.ExportTemplateDAO;
 import mobi.chouette.dao.GlobalExportMonitoringDAO;
+import mobi.chouette.model.admin.ExportTemplate;
 import mobi.chouette.model.admin.ExportType;
 import mobi.chouette.model.admin.GlobalExportMonitoring;
 import mobi.chouette.model.admin.JobStatus;
@@ -56,6 +57,16 @@ public class GlobalExportMonitoringService {
             }
         }
         return result;
+    }
+
+    @TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
+    public String findExportTemplateName(Long exportTemplateId) {
+        if (exportTemplateId == null) {
+            return null;
+        }
+        ContextHolder.setContext(ADMIN_CONTEXT);
+        ExportTemplate exportTemplate = exportTemplateDAO.find(exportTemplateId);
+        return exportTemplate != null ? exportTemplate.getName() : null;
     }
 
     private void saveMergeActionMonitoring(GlobalExportMonitoring.GlobalExportMonitoringBuilder builder) {
