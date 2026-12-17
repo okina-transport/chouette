@@ -13,6 +13,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.io.*;
 import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.text.Normalizer;
 import java.util.*;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -20,6 +21,14 @@ import java.util.zip.ZipOutputStream;
 
 @Log4j
 public class FileUtil {
+
+    public static String toSafeFileName(String fileName) {
+        if (StringUtils.isBlank(fileName)) {
+            return null;
+        }
+        String withoutAccents = Normalizer.normalize(fileName.trim(), Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        return withoutAccents.replaceAll("[^A-Za-z0-9._-]", "_");
+    }
 
     public static List<Path> listFiles(Path path, String glob) throws IOException {
         final PathMatcher matcher = path.getFileSystem().getPathMatcher("glob:" + glob);
