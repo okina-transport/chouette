@@ -10,6 +10,7 @@
       <class>mobi.chouette.model.iev.Link</class>
       <class>mobi.chouette.model.iev.Job</class>
       <class>mobi.chouette.model.iev.Stat</class>
+      <class>mobi.chouette.model.iev.ThSmGeneration</class>
 
       <exclude-unlisted-classes>true</exclude-unlisted-classes>
       <shared-cache-mode>ENABLE_SELECTIVE</shared-cache-mode>
