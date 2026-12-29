@@ -62,7 +62,7 @@ public class FareRuleRegisterCommand implements Command {
 	@TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
 	public boolean execute(Context context) throws Exception {
 
-		boolean result = ERROR;
+		boolean result = SUCCESS;
 		Monitor monitor = MonitorFactory.start(COMMAND);
 
 		if (!context.containsKey(OPTIMIZED)) {
@@ -105,8 +105,6 @@ public class FareRuleRegisterCommand implements Command {
 					fareRuleUpdater.update(context, findedFareRule, oldValue);
 				}
 				fareRuleDAO.flush();
-
-				result = SUCCESS;
 			} catch (Exception ex) {
 				log.error(ex.getMessage());
 				ActionReporter reporter = ActionReporter.Factory.getInstance();
