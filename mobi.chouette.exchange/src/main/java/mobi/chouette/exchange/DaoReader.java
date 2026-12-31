@@ -8,6 +8,9 @@ import mobi.chouette.model.Company;
 import mobi.chouette.model.GroupOfLine;
 import mobi.chouette.model.Line;
 import mobi.chouette.model.Network;
+import mobi.chouette.exchange.parameters.AbstractExportParameter.ExportScopeItem;
+
+import org.apache.commons.lang3.StringUtils;
 
 import javax.ejb.EJB;
 import javax.ejb.Stateless;
@@ -75,6 +78,21 @@ public class DaoReader {
 				     .sorted(new LineComparator())
 				     .map(Line::getId)
 				     .collect(Collectors.toCollection(LinkedHashSet::new));
+	}
+
+	/**
+	 * Lignes actives de l'espace courant couvertes par le périmètre : celles des réseaux entiers et les lignes isolées.
+	 */
+	@TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
+	public Set<Long> loadScopeLines(List<ExportScopeItem> scope) {
+		Set<String> networkObjectIds = scope.stream().map(ExportScopeItem::getNetworkObjectId).filter(StringUtils::isNotEmpty).collect(Collectors.toSet());
+		Set<String> lineObjectIds = scope.stream().map(ExportScopeItem::getLineObjectId).filter(StringUtils::isNotEmpty).collect(Collectors.toSet());
+
+		return lineDAO.findNotDeleted().stream()
+				.filter(line -> lineObjectIds.contains(line.getObjectId())
+						|| (line.getNetwork() != null && networkObjectIds.contains(line.getNetwork().getObjectId())))
+				.map(Line::getId)
+				.collect(Collectors.toSet());
 	}
 
 }

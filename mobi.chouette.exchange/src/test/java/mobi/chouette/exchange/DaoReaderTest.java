@@ -6,6 +6,7 @@ import mobi.chouette.dao.LineDAO;
 import mobi.chouette.dao.NetworkDAO;
 import mobi.chouette.model.Line;
 import mobi.chouette.model.Network;
+import mobi.chouette.exchange.parameters.AbstractExportParameter.ExportScopeItem;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
@@ -1038,4 +1039,38 @@ public class DaoReaderTest {
 
     }
 
+    @Test
+    public void loadScopeLines_returnsLinesOfWholeNetworksAndSingleLines() {
+        Network whole = network("A:Network:1");
+        Network partial = network("A:Network:2");
+        Mockito.when(tested.lineDAO.findNotDeleted()).thenReturn(Arrays.asList(
+                line(1L, "A:Line:1", whole), line(2L, "A:Line:2", whole),
+                line(3L, "A:Line:3", partial), line(4L, "A:Line:4", partial), line(5L, "A:Line:5", null)));
+
+        Set<Long> ids = tested.loadScopeLines(Arrays.asList(
+                new ExportScopeItem("a", "A:Network:1", ""), new ExportScopeItem("a", null, "A:Line:4")));
+
+        Assert.assertEquals(ids, Set.of(1L, 2L, 4L));
+    }
+
+    @Test
+    public void loadScopeLines_returnsNothingWhenScopeNoLongerExists() {
+        Mockito.when(tested.lineDAO.findNotDeleted()).thenReturn(Arrays.asList(line(1L, "A:Line:1", null)));
+
+        Assert.assertTrue(tested.loadScopeLines(Arrays.asList(new ExportScopeItem("a", null, "A:Line:9"))).isEmpty());
+    }
+
+    private static Network network(String objectId) {
+        Network network = new Network();
+        network.setObjectId(objectId);
+        return network;
+    }
+
+    private static Line line(Long id, String objectId, Network network) {
+        Line line = new Line();
+        line.setId(id);
+        line.setObjectId(objectId);
+        line.setNetwork(network);
+        return line;
+    }
 }

@@ -55,7 +55,7 @@ public class DaoGtfsAttributonsProducerCommand implements Command, Constant {
 
         try {
             ExportableData collection = (ExportableData) context.get(EXPORTABLE_DATA);
-            List<Attribution> attributions = attributionDAO.findAll();
+            List<Attribution> attributions = new GtfsExportScopeFilter(context).attributions(attributionDAO.findAll());
             Object configuration = context.get(CONFIGURATION);
 
             if (!(configuration instanceof GtfsExportParameters)) {

@@ -53,7 +53,7 @@ public class DaoGtfsTransfersProducerCommand implements Command, Constant {
 
         try {
             ExportableData collection = (ExportableData) context.get(EXPORTABLE_DATA);
-            List<Transfers> transfers = transfersDAO.findAll();
+            List<Transfers> transfers = new GtfsExportScopeFilter(context).transfers(transfersDAO.findAll(), collection);
             Object configuration = context.get(CONFIGURATION);
 
             if (!(configuration instanceof GtfsExportParameters)) {

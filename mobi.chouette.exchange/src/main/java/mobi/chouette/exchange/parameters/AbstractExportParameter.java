@@ -1,5 +1,6 @@
 package mobi.chouette.exchange.parameters;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -14,13 +15,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @NoArgsConstructor
 @ToString(callSuper = true)
 @XmlAccessorType(XmlAccessType.FIELD)
 @Getter
 @Setter
-@XmlType(propOrder = { "referencesType", "ids", "startDate", "endDate", "addMetadata" ,"validateAfterExport", "exportedReferentials", "exportConfigurationId", "exportAllLines", "exportGeneratedMissingQuays", "exportExternalIds"}, name = "actionExportParameter")
+@XmlType(propOrder = { "referencesType", "ids", "startDate", "endDate", "addMetadata" ,"validateAfterExport", "exportedReferentials", "exportConfigurationId", "exportAllLines", "exportGeneratedMissingQuays", "exportExternalIds", "exportScope"}, name = "actionExportParameter")
 public class AbstractExportParameter extends AbstractParameter {
 
 	@XmlElement(name = "references_type", required = true)
@@ -56,6 +58,27 @@ public class AbstractExportParameter extends AbstractParameter {
 	@XmlElement(name = "export_external_ids", defaultValue = "false")
 	private boolean exportExternalIds;
 
+	/** Global export only: networks and lines to export. A referential without any item is fully exported. */
+	@XmlElement(name = "export_scope")
+	private List<ExportScopeItem> exportScope;
+
+	/** One whole network or one single line of a referential: only one of the two objectIds is set. */
+	@NoArgsConstructor
+	@AllArgsConstructor
+	@Getter
+	@ToString
+	@XmlAccessorType(XmlAccessType.FIELD)
+	public static class ExportScopeItem {
+		private String referential;
+		private String networkObjectId;
+		private String lineObjectId;
+	}
+
+	public List<ExportScopeItem> getExportScope(String schema) {
+		return exportScope == null ? List.of() : exportScope.stream()
+				.filter(item -> schema.equalsIgnoreCase("mobiiti_" + item.getReferential()))
+				.collect(Collectors.toList());
+	}
 
 	/**
 	 * Return a list with all additional referentials that must be locked for this job to execute. Defaults to empty.

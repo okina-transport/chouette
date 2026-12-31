@@ -53,7 +53,7 @@ public class DaoGtfsTripExtensionProducerCommand implements Command, Constant {
 
         try {
             ExportableData collection = (ExportableData) context.get(EXPORTABLE_DATA);
-            List<TripExtension> tripExtensions = tripExtensionDAO.findAll();
+            List<TripExtension> tripExtensions = new GtfsExportScopeFilter(context).tripExtensions(tripExtensionDAO.findAll());
             Object configuration = context.get(CONFIGURATION);
 
             if (!(configuration instanceof GtfsExportParameters)) {

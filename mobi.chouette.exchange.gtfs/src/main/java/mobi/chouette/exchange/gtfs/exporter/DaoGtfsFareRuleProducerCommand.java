@@ -53,7 +53,7 @@ public class DaoGtfsFareRuleProducerCommand implements Command, Constant {
 
         try {
             ExportableData collection = (ExportableData) context.get(EXPORTABLE_DATA);
-            List<FareRule> rules = fareRuleDAO.findAll();
+            List<FareRule> rules = new GtfsExportScopeFilter(context).fareRules(fareRuleDAO.findAll());
             Object configuration = context.get(CONFIGURATION);
 
             if (!(configuration instanceof GtfsExportParameters)) {
