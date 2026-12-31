@@ -9,6 +9,7 @@ import mobi.chouette.exchange.DaoReader;
 import mobi.chouette.exchange.ProcessingCommands;
 import mobi.chouette.exchange.ProgressionCommand;
 import mobi.chouette.exchange.parameters.AbstractExportParameter;
+import mobi.chouette.exchange.parameters.AbstractExportParameter.ExportScopeItem;
 import mobi.chouette.exchange.report.ActionReporter;
 import mobi.chouette.persistence.hibernate.ContextHolder;
 
@@ -21,6 +22,9 @@ import java.util.Set;
 
 @Log4j
 public class AbstractExporterCommand implements Constant {
+
+	/** Set<Long> : seules lignes exportées, absent si le référentiel est exporté en entier. */
+	public static final String EXPORT_SCOPE_LINE_IDS = "export_scope_line_ids";
 
 	@EJB DaoReader reader;
 
@@ -70,6 +74,14 @@ public class AbstractExporterCommand implements Constant {
 
                 boolean exportAllLines = parameters.isExportAllLines() || !jobData.getType().equals("gtfs") || parameters.getReferentialName().equals("mobiiti_technique");
                 Set<Long> lines = reader.loadLines(type, ids, exportAllLines);
+
+                context.remove(EXPORT_SCOPE_LINE_IDS);
+                List<ExportScopeItem> scope = parameters.getExportScope(ContextHolder.getContext());
+                if (!scope.isEmpty()) {
+                    lines.retainAll(reader.loadScopeLines(scope));
+                    context.put(EXPORT_SCOPE_LINE_IDS, lines);
+                }
+
                 if (lines.isEmpty()) {
                     reporter.setActionError(context, ActionReporter.ERROR_CODE.NO_DATA_FOUND, "no data selected");
                     return ERROR;
